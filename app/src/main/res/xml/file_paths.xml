@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 拍照临时文件存放目录 -->
+    <external-files-path
+        name="camera_images"
+        path="Pictures" />
+    <!-- 裁剪后文件存放目录 -->
+    <files-path
+        name="crop_images"
+        path="avatar" />
+</paths>

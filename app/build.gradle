@@ -1,0 +1,62 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace 'com.example.myfristdemo'
+    compileSdk {
+        version = release(36)
+    }
+
+    // 签名配置
+    signingConfigs {
+        release {
+            storeFile file('youquge.jks')
+            storePassword 'youquge123'
+            keyAlias 'youquge'
+            keyPassword 'youquge123'
+        }
+    }
+
+    defaultConfig {
+        applicationId "com.example.myfristdemo"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.activity
+    implementation libs.constraintlayout
+    implementation libs.glide
+    implementation libs.room.runtime
+    annotationProcessor libs.room.compiler
+    implementation libs.ucrop
+
+    // 网络请求 - Retrofit + Gson
+    implementation libs.retrofit
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
+    implementation libs.gson
+
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+}

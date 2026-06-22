@@ -12,7 +12,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import java.util.ArrayList;
 import java.util.Collections;
 
 import com.bumptech.glide.Glide;
@@ -23,6 +25,8 @@ import com.example.myfristdemo.api.ApiService;
 import com.example.myfristdemo.api.model.ApiResponse;
 import com.example.myfristdemo.api.model.NovelItem;
 import com.example.myfristdemo.api.model.NovelListData;
+import com.example.myfristdemo.data.NovelRepository;
+import com.example.myfristdemo.model.Novel;
 
 import java.util.HashMap;
 import java.util.List;
@@ -34,6 +38,8 @@ import java.util.Map;
 public class NovelFragment extends Fragment {
 
     private ApiService apiService;
+    private SwipeRefreshLayout swipeRefreshLayout;
+    private NovelRepository novelRepository;
 
     @Nullable
     @Override
@@ -46,15 +52,29 @@ public class NovelFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         apiService = ApiClient.getApiService();
+        novelRepository = new NovelRepository(getContext());
+
+        // 绑定下拉刷新
+        swipeRefreshLayout = view.findViewById(R.id.swipeRefresh);
+        swipeRefreshLayout.setColorSchemeColors(0xFF6B5B95);
+        swipeRefreshLayout.setOnRefreshListener(() -> loadNovelList());
+
         loadNovelList();
     }
 
     /**
-     * 从远程API加载小说列表并动态创建卡片
+     * 加载小说列表：本地优先 → 网络刷新 → 自动缓存到 Room
      */
     private void loadNovelList() {
         if (getContext() == null) return;
 
+        // 1️⃣ 先查本地缓存（断网也能显示）
+        List<Novel> cachedNovels = novelRepository.getAllNovels();
+        if (!cachedNovels.isEmpty()) {
+            renderFromLocalCache(cachedNovels);
+        }
+
+        // 2️⃣ 再请求网络（刷新数据）
         Map<String, String> params = new HashMap<>();
         params.put("page", "1");
         params.put("limit", "50");
@@ -63,21 +83,107 @@ public class NovelFragment extends Fragment {
             @Override
             public void onResponse(retrofit2.Call<ApiResponse<NovelListData>> call,
                                    retrofit2.Response<ApiResponse<NovelListData>> response) {
+                swipeRefreshLayout.setRefreshing(false);
                 if (getView() == null || !isAdded()) return;
 
                 ApiResponse<NovelListData> body = response.body();
                 if (body != null && body.isSuccess() && body.getData() != null && body.getData().getList() != null) {
-                    renderNovelCards(body.getData().getList());
+                    List<NovelItem> novels = body.getData().getList();
+
+                    // 3️⃣ 网络成功 → 渲染 + 存入本地缓存
+                    renderNovelCards(novels);
+                    saveToLocalCache(novels);
+                } else if (cachedNovels.isEmpty()) {
+                    // 本地也没数据 + 网络失败 → 提示错误
+                    if (getContext() != null)
+                        android.widget.Toast.makeText(getContext(),
+                                body != null ? body.getMsg() : "加载失败",
+                                android.widget.Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(retrofit2.Call<ApiResponse<NovelListData>> call, Throwable t) {
-                if (getContext() == null) return;
-                android.widget.Toast.makeText(getContext(),
-                        "小说列表加载失败: " + t.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                swipeRefreshLayout.setRefreshing(false);
+                // 网络失败：如果本地有数据就静默使用本地，否则才提示
+                if (cachedNovels.isEmpty() && getContext() != null) {
+                    android.widget.Toast.makeText(getContext(),
+                            "网络连接失败，请检查网络", android.widget.Toast.LENGTH_LONG).show();
+                }
             }
         });
+    }
+
+    /**
+     * 从本地 Room 缓存渲染卡片列表
+     */
+    private void renderFromLocalCache(List<Novel> novels) {
+        LinearLayout container = getView().findViewById(R.id.novelListContainer);
+        container.removeAllViews();
+
+        Collections.reverse(novels);
+
+        for (Novel novel : novels) {
+            View cardView = LayoutInflater.from(getContext())
+                    .inflate(R.layout.item_novel, container, false);
+
+            ((TextView) cardView.findViewById(R.id.tvNovelTitle)).setText(novel.getTitle());
+            ((TextView) cardView.findViewById(R.id.tvNovelAuthor)).setText("✍ " + novel.getAuthor());
+            ((TextView) cardView.findViewById(R.id.tvNovelCategory)).setText(novel.getCategory());
+
+            String desc = novel.getDescription();
+            if (desc != null && desc.length() > 60) desc = desc.substring(0, 60) + "...";
+            ((TextView) cardView.findViewById(R.id.tvNovelDescShort)).setText(desc);
+
+            ((TextView) cardView.findViewById(R.id.tvNovelMeta)).setText(
+                    formatWordCount(novel.getWordCount()) + " · " + novel.getChapterCount() + "章");
+
+            ImageView imgCover = cardView.findViewById(R.id.imgNovelCover);
+            int coverResId = getResources().getIdentifier(
+                    novel.getCoverResName(), "drawable", getContext().getPackageName());
+            Glide.with(NovelFragment.this)
+                    .load(coverResId > 0 ? coverResId : R.drawable.book_chinese_placeholder)
+                    .placeholder(R.drawable.book_chinese_placeholder)
+                    .error(R.drawable.book_chinese_placeholder)
+                    .override(160, 220).centerCrop()
+                    .into(imgCover);
+
+            final int nId = novel.getId();
+            final String title = novel.getTitle();
+            cardView.setOnClickListener(v -> {
+                if (getContext() != null) {
+                    Intent intent = new Intent(getContext(), NovelDetailActivity.class);
+                    intent.putExtra("novel_id", nId);
+                    intent.putExtra("novel_title", title);
+                    startActivity(intent);
+                }
+            });
+
+            container.addView(cardView);
+        }
+    }
+
+    /**
+     * 将网络获取的小说列表存入 Room 本地缓存
+     */
+    private void saveToLocalCache(List<NovelItem> apiNovels) {
+        List<Novel> toSave = new ArrayList<>();
+        for (NovelItem item : apiNovels) {
+            Novel novel = new Novel();
+            novel.setId(item.getId());
+            novel.setTitle(item.getTitle());
+            novel.setAuthor(item.getAuthor());
+            novel.setCoverResName(item.getCover_url());  // 存 URL 作为标识
+            novel.setCategory(item.getCategory());
+            novel.setDescription(item.getDescription());
+            novel.setWordCount(item.getWord_count());
+            novel.setChapterCount(item.getChapter_count());
+            novel.setStatus(item.getStatus());
+            toSave.add(novel);
+        }
+        // 先清空旧缓存再插入新的（保持同步）
+        novelRepository.deleteAll();
+        novelRepository.insertAll(toSave);
     }
 
     /**

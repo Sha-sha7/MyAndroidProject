@@ -86,6 +86,28 @@ db.exec(`
         used INTEGER DEFAULT 0,
         expire_at DATETIME DEFAULT (datetime('now', '+5 minutes', 'localtime'))
     );
+
+    -- 诗词评论表
+    CREATE TABLE IF NOT EXISTS comments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        poem_title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        like_count INTEGER DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    -- 评论点赞表
+    CREATE TABLE IF NOT EXISTS comment_likes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        comment_id INTEGER NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
+        UNIQUE(user_id, comment_id)
+    );
 `);
 
 module.exports = db;

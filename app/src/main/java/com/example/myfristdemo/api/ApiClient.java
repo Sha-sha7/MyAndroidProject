@@ -1,5 +1,13 @@
 package com.example.myfristdemo.api;
 
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
+import java.util.concurrent.TimeUnit;
+
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+
 import okhttp3.OkHttpClient;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
@@ -22,24 +30,46 @@ public class ApiClient {
         if (retrofit == null) {
             synchronized (ApiClient.class) {
                 if (retrofit == null) {
-                    OkHttpClient client = new OkHttpClient.Builder()
-                            .addInterceptor(chain -> {
-                                // 自动附加 JWT Token
-                                String token = TokenManager.getToken();
-                                if (token != null && !token.isEmpty()) {
-                                    return chain.proceed(chain.request().newBuilder()
-                                            .header("Authorization", "Bearer " + token)
-                                            .build());
-                                }
-                                return chain.proceed(chain.request());
-                            })
-                            .build();
+                    try {
+                        // 信任所有证书（用于ngrok内网穿透的HTTPS）
+                        TrustManager[] trustAllCerts = new TrustManager[]{
+                            new X509TrustManager() {
+                                @Override
+                                public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
+                                @Override
+                                public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
+                                @Override
+                                public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+                            }
+                        };
+                        SSLContext sslContext = SSLContext.getInstance("TLS");
+                        sslContext.init(null, trustAllCerts, new java.security.SecureRandom());
 
-                    retrofit = new Retrofit.Builder()
-                            .baseUrl(BASE_URL)
-                            .client(client)
-                            .addConverterFactory(GsonConverterFactory.create())
-                            .build();
+                        OkHttpClient client = new OkHttpClient.Builder()
+                                .sslSocketFactory(sslContext.getSocketFactory(), (X509TrustManager) trustAllCerts[0])
+                                .hostnameVerifier((hostname, session) -> true)
+                                .connectTimeout(15, TimeUnit.SECONDS)
+                                .readTimeout(30, TimeUnit.SECONDS)
+                                .addInterceptor(chain -> {
+                                    // 自动附加 JWT Token
+                                    String token = TokenManager.getToken();
+                                    if (token != null && !token.isEmpty()) {
+                                        return chain.proceed(chain.request().newBuilder()
+                                                .header("Authorization", "Bearer " + token)
+                                                .build());
+                                    }
+                                    return chain.proceed(chain.request());
+                                })
+                                .build();
+
+                        retrofit = new Retrofit.Builder()
+                                .baseUrl(BASE_URL)
+                                .client(client)
+                                .addConverterFactory(GsonConverterFactory.create())
+                                .build();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                 }
             }
         }

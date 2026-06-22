@@ -116,6 +116,7 @@ public class MainActivity1 extends AppCompatActivity {
         LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(btnWidth, etHeight);
         sendParams.setMarginStart((int)(8 * getResources().getDisplayMetrics().density));
         btnSendResetCode.setLayoutParams(sendParams);
+        codeRow.addView(etCode);
         codeRow.addView(btnSendResetCode);
         layout.addView(codeRow);
 

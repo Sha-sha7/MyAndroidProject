@@ -50,6 +50,10 @@ public class NovelRepository {
         return novelDao.getCount();
     }
 
+    public void deleteAll() {
+        executor.execute(() -> novelDao.deleteAll());
+    }
+
     // ====== 章节操作 ======
 
     public List<Chapter> getChaptersByNovel(int novelId) {

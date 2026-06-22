@@ -13,6 +13,8 @@ import com.example.myfristdemo.api.ApiClient;
 import com.example.myfristdemo.api.ApiService;
 import com.example.myfristdemo.api.model.ApiResponse;
 import com.example.myfristdemo.api.model.ChapterContentData;
+import com.example.myfristdemo.data.NovelRepository;
+import com.example.myfristdemo.model.Chapter;
 
 /**
  * 阅读页面 - 从服务器加载章节正文，支持翻页、字号调节
@@ -24,6 +26,7 @@ public class ReadingActivity extends AppCompatActivity {
     private int totalChapters;
     private int currentChapterId;
     private ApiService apiService;
+    private NovelRepository novelRepository;
 
     // 相邻章节ID缓存（从API返回的prev/next获取）
     private int prevChapterId = -1;
@@ -45,6 +48,7 @@ public class ReadingActivity extends AppCompatActivity {
         totalChapters = getIntent().getIntExtra("total_chapters", 1);
 
         apiService = ApiClient.getApiService();
+        novelRepository = new NovelRepository(this);
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -58,8 +62,8 @@ public class ReadingActivity extends AppCompatActivity {
         findViewById(R.id.btnPrevChapter).setOnClickListener(v -> switchToPrev());
         findViewById(R.id.btnNextChapter).setOnClickListener(v -> switchToNext());
 
-        // 加载章节内容
-        loadChapterFromServer(currentChapterId);
+        // 加载章节内容（本地优先 → 网络兜底）
+        loadChapter(currentChapterId);
         updateNavButtons();
     }
 
@@ -70,16 +74,26 @@ public class ReadingActivity extends AppCompatActivity {
     }
 
     /**
-     * 从服务器加载指定章节内容
+     * 加载章节：优先查本地 Room 缓存，没有再走网络
+     * 网络成功后自动存入本地（下次离线可读）
      */
-    private void loadChapterFromServer(int chapterId) {
+    private void loadChapter(int chapterId) {
         if (chapterId <= 0) {
             showToast("已经是第一章了");
             return;
         }
 
-        // 显示加载提示
         TextView tvContent = findViewById(R.id.tvContent);
+
+        // 1️⃣ 先查本地缓存
+        Chapter cached = novelRepository.findChapterById(chapterId);
+        if (cached != null && !TextUtils.isEmpty(cached.getContent())) {
+            // 本地有数据 → 直接渲染（离线可用）
+            renderFromLocal(cached);
+            return;
+        }
+
+        // 2️⃣ 本地没有 → 走网络
         tvContent.setText("正在加载...");
 
         apiService.getChapterContent(novelId, chapterId).enqueue(
@@ -89,7 +103,12 @@ public class ReadingActivity extends AppCompatActivity {
                                            retrofit2.Response<ApiResponse<ChapterContentData>> response) {
                         ApiResponse<ChapterContentData> body = response.body();
                         if (body != null && body.isSuccess() && body.getData() != null) {
-                            renderChapter(body.getData());
+                            ChapterContentData data = body.getData();
+
+                            // 网络成功 → 存入本地缓存（自动缓存已读章节）
+                            saveChapterToLocal(data);
+
+                            renderChapter(data);
                         } else {
                             String msg = (body != null) ? body.getMsg() : "加载失败";
                             tvContent.setText("（" + msg + "）");
@@ -98,10 +117,46 @@ public class ReadingActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(retrofit2.Call<ApiResponse<ChapterContentData>> call, Throwable t) {
-                        tvContent.setText("（网络加载失败）");
+                        tvContent.setText("（网络加载失败，请检查连接）");
                         showToast("网络错误: " + t.getMessage());
                     }
                 });
+    }
+
+    /**
+     * 渲染本地缓存的章节数据
+     */
+    private void renderFromLocal(Chapter chapter) {
+        currentChapterId = chapter.getId();
+
+        ScrollView scrollView = findViewById(R.id.scrollView);
+        scrollView.scrollTo(0, 0);
+
+        TextView tvTitle = findViewById(R.id.tvChapterTitle);
+        tvTitle.setText(chapter.getTitle());
+
+        TextView tvContent = findViewById(R.id.tvContent);
+        tvContent.setText(chapter.getContent());
+        tvContent.setTextSize(currentFontSize);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(
+                    chapter.getTitle() + " (" + (currentPos + 1) + "/" + totalChapters + ")");
+        }
+        updateNavButtons();
+    }
+
+    /**
+     * 将网络获取的章节存入 Room 本地数据库
+     */
+    private void saveChapterToLocal(ChapterContentData data) {
+        Chapter chapter = new Chapter();
+        chapter.setId(data.getId());
+        chapter.setNovelId(novelId);
+        chapter.setChapterOrder(data.getChapter_order());
+        chapter.setTitle(data.getTitle());
+        chapter.setContent(data.getContent());
+        novelRepository.insertChapter(chapter);
     }
 
     /**
@@ -160,7 +215,7 @@ public class ReadingActivity extends AppCompatActivity {
             return;
         }
         currentPos = Math.max(0, currentPos - 1);
-        loadChapterFromServer(prevChapterId);
+        loadChapter(prevChapterId);
     }
 
     /**
@@ -172,7 +227,7 @@ public class ReadingActivity extends AppCompatActivity {
             return;
         }
         currentPos = Math.min(totalChapters - 1, currentPos + 1);
-        loadChapterFromServer(nextChapterId);
+        loadChapter(nextChapterId);
     }
 
     /**

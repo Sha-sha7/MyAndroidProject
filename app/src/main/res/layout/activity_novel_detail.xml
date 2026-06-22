@@ -97,33 +97,44 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <!-- 章节目录标题 -->
-    <RelativeLayout
+    <!-- 章节目录标题（含下载按钮） -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:background="#FFFFFF"
         android:layout_marginTop="10dp"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingLeft="16dp"
         android:paddingRight="16dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="📋 目录"
             android:textColor="#333333"
             android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvChapterCount"
+            android:id="@+id/tvDownloadStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:text="共 0 章"
-            android:textColor="#999999"
-            android:textSize="13sp" />
-    </RelativeLayout>
+            android:text=""
+            android:textColor="#6B5B95"
+            android:textSize="12sp" />
+
+        <ImageButton
+            android:id="@+id/btnDownload"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:rotation="180"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="缓存下载"
+            android:src="@android:drawable/ic_menu_upload"
+            android:tint="#6B5B95" />
+    </LinearLayout>
 
     <!-- 章节列表 -->
     <ListView

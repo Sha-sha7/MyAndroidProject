@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#CCCCCC">
+    <!-- 电视屏幕 -->
+    <path
+        android:pathData="M21,6H3C1.9,6 1,6.9 1,8v10c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2V8C23,6.9 22.1,6 21,6z"
+        android:fillColor="#CCCCCC"
+        android:strokeWidth="0"/>
+    <!-- 屏幕内框 -->
+    <path
+        android:pathData="M4,9h16v8H4z"
+        android:fillColor="#1A1A2E"
+        android:strokeWidth="0"/>
+    <!-- 电视支架左 -->
+    <path
+        android:pathData="M9,20L7,22"
+        android:strokeColor="#CCCCCC"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"/>
+    <!-- 电视支架右 -->
+    <path
+        android:pathData="M15,20l2,2"
+        android:strokeColor="#CCCCCC"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"/>
+</vector>

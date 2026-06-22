@@ -21,9 +21,13 @@ public class NovelDetailData extends NovelItem {
         private int word_count;
 
         public int getId() { return id; }
+        public void setId(int id) { this.id = id; }
         public int getChapter_order() { return chapter_order; }
+        public void setChapter_order(int chapter_order) { this.chapter_order = chapter_order; }
         public String getTitle() { return title; }
+        public void setTitle(String title) { this.title = title; }
         public int getWord_count() { return word_count; }
+        public void setWord_count(int word_count) { this.word_count = word_count; }
     }
 
     public List<ChapterSummary> getChapters() { return chapters; }

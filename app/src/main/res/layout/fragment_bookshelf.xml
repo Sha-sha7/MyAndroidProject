@@ -15,21 +15,7 @@
         android:elevation="4dp"
         app:layout_constraintTop_toTopOf="parent">
 
-        <Button
-            android:id="@+id/button1"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_centerVertical="true"
-            android:layout_marginStart="4dp"
-            android:backgroundTint="#00000000"
-            android:contentDescription="退出登录"
-            android:textColor="@color/white"
-            android:textSize="30sp"
-            app:icon="@android:drawable/ic_menu_revert"
-            app:iconGravity="textStart"
-            app:iconPadding="0dp"
-            app:iconSize="48dp"
-            app:iconTint="@color/black" />
+
 
         <TextView
             android:layout_width="wrap_content"
@@ -41,18 +27,68 @@
             android:textStyle="bold" />
     </RelativeLayout>
 
-    <!-- 欢迎语 -->
-    <TextView
-        android:id="@+id/tvWelcome"
+    <!-- 搜索栏 -->
+    <LinearLayout
+        android:id="@+id/searchBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#E3F2FD"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#FFFFFF"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        app:layout_constraintTop_toBottomOf="@id/titleBar">
+
+        <!-- 搜索图标 -->
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@android:drawable/ic_menu_search"
+            app:tint="#999999" />
+
+        <!-- 搜索输入框 -->
+        <EditText
+            android:id="@+id/etSearch"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:hint="搜索诗词名、作者或名句..."
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:singleLine="true"
+            android:textColor="#333333"
+            android:textColorHint="#BBBBBB"
+            android:textSize="14sp" />
+
+        <!-- 网页搜索按钮 -->
+        <ImageButton
+            android:id="@+id/btnWebSearch"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="网页搜索"
+            android:padding="6dp"
+            android:src="@android:drawable/ic_menu_search"
+            app:tint="#2196F3" />
+    </LinearLayout>
+
+    <!-- 搜索结果提示（无匹配时显示） -->
+    <TextView
+        android:id="@+id/tvNoResult"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center"
-        android:padding="12dp"
-        android:text="尊敬的用户欢迎进入"
-        android:textColor="#1565C0"
-        android:textSize="16sp"
-        app:layout_constraintTop_toBottomOf="@id/titleBar" />
+        android:padding="24dp"
+        android:text="未找到相关诗词，试试「网页搜索」吧~"
+        android:textColor="#999999"
+        android:textSize="14sp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/searchBar" />
 
     <!-- 我的收藏入口 -->
     <LinearLayout
@@ -69,7 +105,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="14dp"
-        app:layout_constraintTop_toBottomOf="@id/tvWelcome">
+        app:layout_constraintTop_toBottomOf="@id/searchBar">
 
         <ImageView
             android:layout_width="24dp"
@@ -138,6 +174,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_title_jiangjinjiu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="将近酒"
@@ -146,6 +183,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_sub_jiangjinjiu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
@@ -154,6 +192,7 @@
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tv_cat_jiangjinjiu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -169,9 +208,9 @@
                     android:src="@android:drawable/ic_media_play" />
             </LinearLayout>
 
-            <!-- 离骚 -->
+            <!-- 江城子·密州出猎 -->
             <LinearLayout
-                android:id="@+id/item_lisao"
+                android:id="@+id/item_jiangchengzi"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
@@ -184,10 +223,10 @@
                 android:padding="16dp">
 
                 <ImageView
-                    android:id="@+id/img_lisao"
+                    android:id="@+id/img_jiangchengzi"
                     android:layout_width="80dp"
                     android:layout_height="100dp"
-                    android:contentDescription="离骚"
+                    android:contentDescription="江城子"
                     android:scaleType="centerCrop" />
 
                 <LinearLayout
@@ -198,26 +237,29 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_title_jiangchengzi"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="离骚"
+                        android:text="江城子"
                         android:textColor="#333333"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_sub_jiangchengzi"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="屈原 · 路漫漫其修远兮"
+                        android:text="苏轼 · 会挽雕弓如满月"
                         android:textColor="#888888"
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tv_cat_jiangchengzi"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="楚辞 · 战国时期"
+                        android:text="宋词 · 宋代"
                         android:textColor="#2196F3"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -229,9 +271,9 @@
                     android:src="@android:drawable/ic_media_play" />
             </LinearLayout>
 
-            <!-- 鸟鸣涧 -->
+            <!-- 山居秋暝 -->
             <LinearLayout
-                android:id="@+id/item_niaomingjian"
+                android:id="@+id/item_shanjuqiuming"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
@@ -244,10 +286,10 @@
                 android:padding="16dp">
 
                 <ImageView
-                    android:id="@+id/img_niaomingjian"
+                    android:id="@+id/img_shanjuqiuming"
                     android:layout_width="80dp"
                     android:layout_height="100dp"
-                    android:contentDescription="鸟鸣涧"
+                    android:contentDescription="山居秋暝"
                     android:scaleType="centerCrop" />
 
                 <LinearLayout
@@ -258,26 +300,29 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_title_shanjuqiuming"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="鸟鸣涧"
+                        android:text="山居秋暝"
                         android:textColor="#333333"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_sub_shanjuqiuming"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="王维 · 月出惊山鸟"
+                        android:text="王维 · 随意春芳歇"
                         android:textColor="#888888"
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tv_cat_shanjuqiuming"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="五言绝句 · 唐代"
+                        android:text="五言律诗 · 唐代"
                         android:textColor="#9C27B0"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -318,6 +363,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_title_denggao"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="登高"
@@ -326,6 +372,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_sub_denggao"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
@@ -334,6 +381,7 @@
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tv_cat_denggao"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -378,6 +426,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_title_yijianmei"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="一剪梅"
@@ -386,6 +435,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_sub_yijianmei"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
@@ -394,6 +444,7 @@
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tv_cat_yijianmei"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -438,6 +489,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_title_yinjiu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="饮酒"
@@ -446,6 +498,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_sub_yinjiu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
@@ -454,6 +507,7 @@
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tv_cat_yinjiu"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"

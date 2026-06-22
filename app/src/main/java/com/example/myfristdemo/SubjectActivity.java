@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
 import com.example.myfristdemo.data.PoemRepository;
 import com.example.myfristdemo.model.Poem;
+import com.example.myfristdemo.QuizActivity;
 
 public class SubjectActivity extends AppCompatActivity {
 
@@ -57,6 +58,26 @@ public class SubjectActivity extends AppCompatActivity {
         // 返回按钮
         Button btnBack = findViewById(R.id.btnBack);
         btnBack.setOnClickListener(v -> finish());
+
+        // 音频集按钮 -> 跳转播放器
+        findViewById(R.id.btnAudioPlayer).setOnClickListener(v -> {
+            if (currentPoem != null) {
+                Intent intent = new Intent(this, AudioPlayerActivity.class);
+                intent.putExtra("poem_title", currentPoem.getTitle());
+                startActivity(intent);
+            }
+        });
+
+        // 刷题按钮 -> 针对当前诗词出题
+        findViewById(R.id.btnReadSelf).setOnClickListener(v -> {
+            if (currentPoem != null) {
+                Intent intent = new Intent(this, QuizActivity.class);
+                intent.putExtra(QuizActivity.EXTRA_MODE_ID, "poem_practice");
+                intent.putExtra(QuizActivity.EXTRA_MODE_NAME, currentPoem.getTitle() + " - 专项练习");
+                intent.putExtra(QuizActivity.EXTRA_POEM_ID, currentPoem.getId());
+                startActivity(intent);
+            }
+        });
     }
 
     /**

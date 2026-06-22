@@ -10,13 +10,14 @@ import androidx.room.RoomDatabase;
 import com.example.myfristdemo.model.Chapter;
 import com.example.myfristdemo.model.Novel;
 import com.example.myfristdemo.model.Poem;
+import com.example.myfristdemo.model.QuizRecord;
 import com.example.myfristdemo.model.User;
 
 /**
  * Room 数据库定义
  * 单例模式，全局唯一实例
  */
-@Database(entities = {Poem.class, User.class, Novel.class, Chapter.class}, version = 5, exportSchema = false)
+@Database(entities = {Poem.class, User.class, Novel.class, Chapter.class, QuizRecord.class}, version = 6, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase INSTANCE;
@@ -48,4 +49,6 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract NovelDao novelDao();
 
     public abstract ChapterDao chapterDao();
+
+    public abstract QuizRecordDao quizRecordDao();
 }

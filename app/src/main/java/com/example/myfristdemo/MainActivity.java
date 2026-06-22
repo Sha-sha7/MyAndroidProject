@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.myfristdemo.viewmodel.SplashViewModel;
+import com.example.myfristdemo.api.TokenManager;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -34,10 +35,10 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // 监听跳转事件
+        // 监听跳转事件 -> 直接进入主页（游客模式，无需强制登录）
         viewModel.getShouldNavigateToLogin().observe(this, shouldNavigate -> {
             if (shouldNavigate) {
-                goToLogin();
+                goHome();
             }
         });
 
@@ -49,8 +50,13 @@ public class MainActivity extends AppCompatActivity {
         viewModel.startCountdown();
     }
 
-    private void goToLogin() {
-        startActivity(new Intent(MainActivity.this, MainActivity1.class));
+    /**
+     * 跳转到主页面（支持游客模式：未登录也可进入）
+     */
+    private void goHome() {
+        Intent intent = new Intent(MainActivity.this, MainNavActivity.class);
+        intent.putExtra("username", TokenManager.getUsername());
+        startActivity(intent);
         finish();
     }
 }

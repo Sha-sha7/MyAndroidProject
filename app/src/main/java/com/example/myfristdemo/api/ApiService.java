@@ -2,6 +2,9 @@ package com.example.myfristdemo.api;
 
 import com.example.myfristdemo.api.model.ApiResponse;
 import com.example.myfristdemo.api.model.ChapterContentData;
+import com.example.myfristdemo.api.model.CommentItem;
+import com.example.myfristdemo.api.model.CommentListData;
+import com.example.myfristdemo.api.model.CommentRequest;
 import com.example.myfristdemo.api.model.FavoriteToggleData;
 import com.example.myfristdemo.api.model.LoginRequest;
 import com.example.myfristdemo.api.model.LoginResponse;
@@ -84,6 +87,20 @@ public interface ApiService {
     /** 用户收藏列表 GET /api/user/favorites（需token） */
     @GET("user/favorites")
     Call<ApiResponse<List<UserInfo>>> getUserFavorites();
+
+    // ==================== 评论接口 ====================
+
+    /** 获取评论列表 GET /api/comments?poem_title=xxx&page=&limit=（无需token） */
+    @GET("comments")
+    Call<ApiResponse<CommentListData>> getCommentList(@QueryMap Map<String, String> params);
+
+    /** 发表评论 POST /api/comments（需token） */
+    @POST("comments")
+    Call<ApiResponse<CommentItem>> createComment(@Body CommentRequest request);
+
+    /** 点赞/取消点赞评论 POST /api/comments/:id/like（需token） */
+    @POST("comments/{id}/like")
+    Call<ApiResponse> toggleLikeComment(@Path("id") int commentId);
 
     // ==================== 健康检查 ====================
 

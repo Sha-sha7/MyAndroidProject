@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 分组1：账户相关 -->
+    <group android:id="@+id/group_account">
+        <item
+            android:id="@+id/nav_profile"
+            android:icon="@drawable/ic_nav_person"
+            android:title="个人中心" />
+        <item
+            android:id="@+id/nav_security"
+            android:icon="@drawable/ic_nav_lock"
+            android:title="账号与安全" />
+        <item
+            android:id="@+id/nav_settings"
+            android:icon="@drawable/ic_nav_settings"
+            android:title="常用功能配置" />
+    </group>
+
+    <!-- 分组2：法律与安全 -->
+    <group android:id="@+id/group_legal">
+        <item
+            android:id="@+id/nav_teen_mode"
+            android:icon="@drawable/ic_nav_shield"
+            android:title="青少年模式" />
+        <item
+            android:id="@+id/nav_agreement"
+            android:icon="@drawable/ic_nav_document"
+            android:title="用户服务协议" />
+        <item
+            android:id="@+id/nav_privacy"
+            android:icon="@drawable/ic_nav_privacy"
+            android:title="隐私政策" />
+    </group>
+
+    <!-- 分组3：关于 -->
+    <group android:id="@+id/group_about">
+        <item
+            android:id="@+id/nav_check_update"
+            android:icon="@drawable/ic_nav_refresh"
+            android:title="检查更新" />
+        <item
+            android:id="@+id/nav_about"
+            android:icon="@drawable/ic_nav_info"
+            android:title="关于我们" />
+    </group>
+
+</menu>

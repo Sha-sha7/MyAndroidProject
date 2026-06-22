@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -21,10 +22,16 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 
+import com.example.myfristdemo.ProfileActivity;
+import com.example.myfristdemo.SecurityActivity;
+import com.example.myfristdemo.SettingsActivity;
 import com.example.myfristdemo.R;
 import com.example.myfristdemo.FavoritesActivity;
 import com.example.myfristdemo.MainActivity1;
@@ -35,6 +42,7 @@ import com.example.myfristdemo.api.model.ApiResponse;
 import com.example.myfristdemo.api.model.UserInfo;
 import com.example.myfristdemo.data.AppDatabase;
 import com.example.myfristdemo.model.User;
+import com.google.android.material.navigation.NavigationView;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -57,7 +65,7 @@ import java.util.concurrent.TimeUnit;
  * 我的 Tab - 个人中心页面
  * 从服务器加载用户信息，展示收藏/阅读统计，支持头像更换
  */
-public class MineFragment extends Fragment {
+public class MineFragment extends Fragment implements NavigationView.OnNavigationItemSelectedListener {
 
     private static final int REQUEST_CODE_CAMERA = 100;
     private static final int REQUEST_CODE_GALLERY = 101;
@@ -70,6 +78,10 @@ public class MineFragment extends Fragment {
     private String currentUsername;
     /** API 服务 */
     private ApiService apiService;
+    /** 抽屉布局 */
+    private DrawerLayout drawerLayout;
+    /** 抽屉导航视图 */
+    private NavigationView navView;
 
     @Nullable
     @Override
@@ -123,6 +135,16 @@ public class MineFragment extends Fragment {
 
         // 头像点击 → 弹出选择框
         view.findViewById(R.id.ivUserAvatar).setOnClickListener(v -> showAvatarPicker());
+
+        // 汉堡菜单按钮 → 打开抽屉
+        view.findViewById(R.id.ivDrawerMenu).setOnClickListener(v -> {
+            if (drawerLayout != null) {
+                drawerLayout.openDrawer(GravityCompat.START);
+            }
+        });
+
+        // 初始化侧边抽屉（仅在我的页面显示）
+        initDrawer(view);
     }
 
     // ==================== 服务器数据加载 ====================
@@ -692,5 +714,92 @@ public class MineFragment extends Fragment {
         } catch (Exception e) {
             return 0;
         }
+    }
+
+    // ==================== 侧边抽屉相关 ====================
+
+    /**
+     * 初始化侧边抽屉
+     */
+    private void initDrawer(View rootView) {
+        drawerLayout = rootView.findViewById(R.id.drawerLayoutMine);
+        navView = rootView.findViewById(R.id.navViewMine);
+
+        if (drawerLayout == null || navView == null) return;
+
+        // 禁用右滑手势，只能通过点击汉堡按钮打开
+        drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.START);
+
+        // 菜单点击事件
+        navView.setNavigationItemSelectedListener(this);
+
+        // 设置抽屉头部用户信息（已移除header，无需更新）
+    }
+
+    /**
+     * 抽屉菜单项点击事件
+     */
+    @Override
+    public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.nav_profile) {
+            startActivity(new Intent(getActivity(), ProfileActivity.class));
+        } else if (id == R.id.nav_security) {
+            startActivity(new Intent(getActivity(), SecurityActivity.class));
+        } else if (id == R.id.nav_settings) {
+            startActivity(new Intent(getActivity(), SettingsActivity.class));
+        } else if (id == R.id.nav_teen_mode) {
+            showComingSoonDialog("青少年模式");
+        } else if (id == R.id.nav_agreement) {
+            showComingSoonDialog("用户服务协议");
+        } else if (id == R.id.nav_privacy) {
+            showComingSoonDialog("隐私政策");
+        } else if (id == R.id.nav_check_update) {
+            checkUpdate();
+        } else if (id == R.id.nav_about) {
+            showAboutDialog();
+        }
+
+        if (drawerLayout != null) {
+            drawerLayout.closeDrawer(GravityCompat.START);
+        }
+        return true;
+    }
+
+    /**
+     * "即将推出"提示弹窗
+     */
+    private void showComingSoonDialog(String featureName) {
+        if (getContext() == null) return;
+        new AlertDialog.Builder(getContext())
+                .setTitle(featureName)
+                .setMessage(featureName + "功能正在开发中，敬请期待！")
+                .setPositiveButton("好的", null)
+                .show();
+    }
+
+    /**
+     * 检查更新
+     */
+    private void checkUpdate() {
+        if (getContext() == null) return;
+        new AlertDialog.Builder(getContext())
+                .setTitle("检查更新")
+                .setMessage("当前版本：1.0.0\n已是最新版本。")
+                .setPositiveButton("确定", null)
+                .show();
+    }
+
+    /**
+     * 关于我们弹窗
+     */
+    private void showAboutDialog() {
+        if (getContext() == null) return;
+        new AlertDialog.Builder(getContext())
+                .setTitle("关于我们")
+                .setMessage("有趣阁 v1.0.0\n\n作者：莎莎\n联系邮箱：kaiku4118@qq.com\n\n一个轻小说阅读App，为您提供优质阅读体验。")
+                .setPositiveButton("知道了", null)
+                .show();
     }
 }
